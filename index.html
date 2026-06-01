@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মাদ্রাসা রেজাল্ট শিট - অটো সেভ সহ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<!-- 🔥🔥🔥 এই লাইনটা অ্যাড করছি। এটাই বাংলা ফন্টের সল্যুশন 🔥🔥🔥 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body { font-family: 'Noto Sans Bengali', 'SolaimanLipi', 'Tahoma', sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+/* লক স্ক্রিন */
+#lockScreen {
+  background: linear-gradient(135deg, #0d47a1, #1976d2);
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.lock-card {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 16px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.lock-icon { font-size: 60px; margin-bottom: 15px; }
+.lock-card h2 { color: #0d47a1; margin: 10px 0 15px 0; font-size: 26px; font-weight: bold; }
+.lock-card p { color: #666; font-size: 15px; line-height: 1.7; margin-bottom: 30px; }
+#codeInput {
+  width: 100%; padding: 16px; font-size: 20px; text-align: center;
+  border: 2px solid #e0e0e0; border-radius: 10px; margin-bottom: 15px;
+  font-weight: bold; letter-spacing: 2px; box-sizing: border-box;
+}
+.unlock-btn {
+  width: 100%; padding: 16px; background: #2e7d32; color: white;
+  border: none; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer;
+}
+.contact-box { margin-top: 35px; padding-top: 25px; border-top: 2px solid #f0f0f0; color: #333; }
+.contact-title { font-size: 14px; color: #777; margin-bottom: 8px; }
+.contact-number { font-size: 24px; color: #c62828; font-weight: bold; }
+.footer-note { font-size: 12px; color: #999; margin-top: 30px; }
+#mainApp { display: none; }
+/* মূল টেবিল ও কন্টেইনার */
+.container {
+  background: #fff; width: 10.5in; margin: 10px auto; padding: 0.3in;
+  position: relative; box-sizing: border-box; page-break-after: always;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+.header-area { text-align: center; margin-bottom: 15px; }
+.m-name-input { font-size: 24px; font-weight: bold; width: 100%; border: none; text-align: center; outline: none; background: transparent; }
+.m-address-input { font-size: 14px; width: 100%; border: none; text-align: center; outline: none; color: #555; background: transparent; }
+.exam-title-input { font-size: 16px; width: 100%; border: none; text-align: center; outline: none; font-weight: bold; margin-top: 5px; background: transparent; }
+table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; table-layout: fixed; }
+th, td { border: 1px solid #000; text-align: center; padding: 0; font-size: 13px; height: 28px; }
+.table-input {
+  width: 100%; height: 100%; border: none; text-align: center; outline: none;
+  background: transparent; font-size: 14px; display: block; box-sizing: border-box;
+}
+.col-sl { width: 50px; }
+.col-name { width: 220px; }
+.col-result { width: 65px; font-weight: bold; background: #f9f9f9!important; }
+.fail-mark { background-color: #ffcccc!important; -webkit-print-color-adjust: exact; }
+.footer-area { margin-top: 50px; display: flex; justify-content: space-between; }
+.sig-box { text-align: center; width: 200px; border-top: 1.5px solid #000; padding-top: 5px; font-weight: bold; font-size: 14px; }
+.no-print { text-align: center; padding: 15px; background: #fff; position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid #ddd; }
+button { padding: 10px 14px; cursor: pointer; border: none; border-radius: 4px; color: white; margin: 2px; font-weight: bold; font-size: 13px; }
+.btn-add { background: #27ae60; }
+.btn-remove { background: #e74c3c; }
+.btn-sub { background: #f39c12; }
+.btn-print { background: #2980b9; }
+.btn-pdf { background: #c0392b; }
+.btn-reset { background: #7f8c8d; }
+@media print {
+.no-print { display: none!important; }
+.container { box-shadow: none; margin: 0; width: 100%; padding: 0.2in; }
+}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+<div class="lock-card">
+<div class="lock-icon">🛡️</div>
+<h2>অ্যাপ অ্যাক্টিভেশন</h2>
+<p>মাদ্রাসা রেজাল্ট ম্যানেজমেন্ট সিস্টেম ব্যবহার করতে অ্যাক্টিভেশন কোড প্রয়োজন।</p>
+<input type="password" id="codeInput" placeholder="কোড লিখুন">
+<button class="unlock-btn" onclick="checkActivationCode()">অ্যাপ চালু করুন</button>
+<div class="contact-box">
+<div class="contact-title">অ্যাক্টিভেশন কোড পেতে কল করুন বা মেসেজ করুন।</div>
+<div class="contact-number">01320891137</div>
+</div>
+</div>
+</div>
+<div id="mainApp">
+<div class="no-print">
+<button class="btn-add" onclick="addStudent(); saveAllData();">➕ ছাত্র যোগ</button>
+<button class="btn-remove" onclick="removeStudent(); saveAllData();">➖ ছাত্র কমান</button>
+<button class="btn-sub" onclick="addSubject(); saveAllData();">➕ বিষয় যোগ</button>
+<button class="btn-remove" onclick="removeSubject(); saveAllData();">➖ বিষয় কমান</button>
+<button class="btn-print" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+<button class="btn-pdf" onclick="downloadPDF()">📄 PDF ডাউনলোড</button>
+<button class="btn-reset" onclick="resetForm()">🔄 সব ডেটা মুছুন</button>
+</div>
+<div id="report-content" class="container">
+<div class="header-area">
+<input type="text" id="mName" class="m-name-input" placeholder="মাদ্রাসার নাম লিখুন..." oninput="saveAllData()">
+<input type="text" id="mAddress" class="m-address-input" placeholder="ঠিকানা লিখুন..." oninput="saveAllData()">
+<input type="text" id="mExam" class="exam-title-input" placeholder="পরীক্ষার নাম ও সন..." oninput="saveAllData()">
+</div>
+<table id="resultTable">
+<thead>
+<tr id="headerRow">
+<th class="col-sl">ক্র:</th>
+<th class="col-name">ছাত্রের নাম</th>
+<th class="col-result">মোট</th>
+<th class="col-result">গড়</th>
+<th class="col-result">মেধা</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="footer-area">
+<div class="sig-box">শ্রেণী শিক্ষকের স্বাক্ষর</div>
+<div class="sig-box">মুহতামিমের স্বাক্ষর</div>
+</div>
+</div>
+</div>
+<script>
+// লক সিস্টেমের JS
+function checkActivationCode(){
+let userCode = document.getElementById("codeInput").value;
+let correctCode = "2796";
+if(userCode === correctCode){
+localStorage.setItem("madrasah_app_activated_2026", "yes_verified");
+alert("সফল! অ্যাপ চালু হয়েছে");
+location.reload();
+} else {
+alert("ভুল কোড। সঠিক কোডের জন্য উপরের নাম্বারে কল করুন");
+}
+}
+window.addEventListener('load', function() {
+if(localStorage.getItem("madrasah_app_activated_2026") === "yes_verified"){
+document.getElementById("mainApp").style.display = "block";
+document.getElementById("lockScreen").style.display = "none";
+loadAllData(); // ডেটা লোড করা হচ্ছে
+} else {
+document.getElementById("lockScreen").style.display = "flex";
+document.getElementById("mainApp").style.display = "none";
+}
+});
+const bnNums = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+const enNums = {'০':0,'১':1,'২':2,'৩':3,'৪':4,'৫':5,'৬':6,'৭':7,'৮':8,'৯':9};
+function toBn(n) {
+if (n === null || n === undefined || n === "—") return "—";
+return n.toString().replace(/\d/g, d => bnNums[d]);
+}
+function toEn(s) {
+if(!s) return 0;
+let res = "";
+for(let char of s.toString()){
+res += (enNums[char]!== undefined)? enNums[char] : char;
+}
+return isNaN(parseFloat(res))? 0 : parseFloat(res);
+}
+function addStudent(savedName = "", savedMarks = []) {
+const tbody = document.getElementById("tbody");
+const subCount = document.querySelectorAll(".subject-th").length;
+let tr = document.createElement("tr");
+let html = `<td>${toBn(tbody.rows.length + 1)}</td>
+<td class="col-name"><input type="text" class="table-input student-name" value="${savedName}" style="text-align:left; padding-left:10px" placeholder="নাম" oninput="saveAllData()"></td>`;
+for (let i = 0; i < subCount; i++) {
+let markVal = savedMarks[i]!== undefined? savedMarks[i] : "";
+html += `<td><input type="text" class="table-input mark-input" value="${markVal}" oninput="calculate(); saveAllData();"></td>`;
+}
+html += `<td class="total col-result">০</td>
+<td class="avg col-result">০.০</td>
+<td class="merit col-result">—</td>`;
+tr.innerHTML = html;
+tbody.appendChild(tr);
+}
+function removeStudent() {
+const tbody = document.getElementById("tbody");
+if (tbody.rows.length > 0) {
+tbody.deleteRow(-1);
+calculate();
+}
+}
+function addSubject(savedTitle = "") {
+const headerRow = document.getElementById("headerRow");
+let th = document.createElement("th");
+th.className = "subject-th";
+th.innerHTML = `<input type="text" class="table-input sub-title" value="${savedTitle}" style="font-weight:bold" placeholder="বিষয়" oninput="saveAllData()">`;
+headerRow.insertBefore(th, headerRow.children[headerRow.children.length - 3]);
+document.querySelectorAll("#tbody tr").forEach(tr => {
+let td = document.createElement("td");
+td.innerHTML = `<input type="text" class="table-input mark-input" oninput="calculate(); saveAllData();">`;
+tr.insertBefore(td, tr.children[tr.children.length - 3]);
+});
+}
+function removeSubject() {
+const headerRow = document.getElementById("headerRow");
+if (headerRow.querySelectorAll(".subject-th").length > 0) {
+const idx = headerRow.children.length - 4;
+headerRow.removeChild(headerRow.children[idx]);
+document.querySelectorAll("#tbody tr").forEach(tr => tr.removeChild(tr.children[idx]));
+calculate();
+}
+}
+function calculate() {
+const rows = Array.from(document.querySelectorAll("#tbody tr"));
+let scoreList = [];
+rows.forEach((tr, index) => {
+let inputs = tr.querySelectorAll(".mark-input");
+let sum = 0, count = 0;
+inputs.forEach(i => {
+if(i.value.trim()!== "") {
+let val = toEn(i.value);
+sum += val;
+count++;
+if(val < 35) {
+i.parentElement.classList.add("fail-mark");
+} else {
+i.parentElement.classList.remove("fail-mark");
+}
+} else {
+i.parentElement.classList.remove("fail-mark");
+}
+});
+tr.querySelector(".total").innerText = toBn(sum);
+tr.querySelector(".avg").innerText = toBn(count > 0? (sum / count).toFixed(1) : "০.০");
+scoreList.push({ index, sum });
+});
+let sortedList = [...scoreList].sort((a, b) => b.sum - a.sum);
+scoreList.forEach((item) => {
+let meritCell = rows[item.index].querySelector(".merit");
+if(item.sum > 0) {
+let rank = sortedList.findIndex(x => x.sum === item.sum) + 1;
+meritCell.innerText = toBn(rank);
+if(rank <= 3) {
+meritCell.setAttribute('style', 'background-color: #0d47a1!important; color: #ffffff!important;');
+} else {
+meritCell.setAttribute('style', 'background-color: #f9f9f9!important; color: #000000!important;');
+}
+} else {
+meritCell.innerText = "—";
+meritCell.setAttribute('style', 'background-color: #f9f9f9!important; color: #000000!important;');
+}
+});
+}
+// 💾 ডেটা অটো সেভ করার ফাংশন
+function saveAllData() {
+let data = {
+mName: document.getElementById("mName").value,
+mAddress: document.getElementById("mAddress").value,
+mExam: document.getElementById("mExam").value,
+subjects: [],
+students: []
+};
+// বিষয় সেভ
+document.querySelectorAll(".sub-title").forEach(input => {
+data.subjects.push(input.value);
+});
+// ছাত্র ও মার্কস সেভ
+document.querySelectorAll("#tbody tr").forEach(tr => {
+let name = tr.querySelector(".student-name").value;
+let marks = [];
+tr.querySelectorAll(".mark-input").forEach(input => {
+marks.push(input.value);
+});
+data.students.push({ name, marks });
+});
+localStorage.setItem("madrasah_result_data", JSON.stringify(data));
+}
+// 📂 ডেটা পুনরায় লোড করার ফাংশন
+function loadAllData() {
+let rawData = localStorage.getItem("madrasah_result_data");
+// যদি আগে কোনো সেভ করা ডেটা না থাকে, তবে ডিফল্ট ৫ বিষয় ও ২০ ছাত্র আসবে
+if (!rawData) {
+for(let i=0; i<5; i++) addSubject();
+for(let i=0; i<20; i++) addStudent();
+return;
+}
+let data = JSON.parse(rawData);
+document.getElementById("mName").value = data.mName || "";
+document.getElementById("mAddress").value = data.mAddress || "";
+document.getElementById("mExam").value = data.mExam || "";
+// বিষয় লোড
+if(data.subjects && data.subjects.length > 0) {
+data.subjects.forEach(sub => addSubject(sub));
+} else {
+for(let i=0; i<5; i++) addSubject();
+}
+// ছাত্র ও নম্বর লোড
+if(data.students && data.students.length > 0) {
+data.students.forEach(st => addStudent(st.name, st.marks));
+} else {
+for(let i=0; i<20; i++) addStudent();
+}
+calculate();
+}
+// 🔄 সম্পূর্ণ ফর্ম রিসেট বা ফাঁকা করার ফাংশন
+function resetForm() {
+if(confirm("আপনি কি নিশ্চিত যে সমস্ত ডেটা মুছে নতুন করে শুরু করতে চান?")) {
+localStorage.removeItem("madrasah_result_data");
+document.getElementById("headerRow").querySelectorAll(".subject-th").forEach(el => el.remove());
+document.getElementById("tbody").innerHTML = "";
+loadAllData();
+}
+}
+function downloadPDF() {
+const element = document.getElementById('report-content');
+const opt = {
+margin: [0.2, 0.2, 0.2, 0.2],
+filename: 'Result_Sheet.pdf',
+image: { type: 'jpeg', quality: 0.98 },
+html2canvas: { scale: 2, useCORS: true },
+jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+};
+html2pdf().set(opt).from(element).save();
+}
+</script>
+</body>
+</html>
